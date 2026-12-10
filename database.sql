@@ -11,14 +11,25 @@ CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
+    role ENUM('admin','teacher') NOT NULL DEFAULT 'teacher',
     display_name VARCHAR(100) NOT NULL DEFAULT 'Admin',
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Default login: admin / admin123  (pehle login ke baad password badal lena)
-INSERT INTO users (username, password_hash, display_name) VALUES
-('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Administrator')
+INSERT INTO users (username, password_hash, role, display_name) VALUES
+('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'Administrator')
 ON DUPLICATE KEY UPDATE username = username;
+
+-- Teacher ko kaunsi class(es) mili hain (teacher sirf apni class dekhega)
+CREATE TABLE IF NOT EXISTS teacher_classes (
+    user_id INT UNSIGNED NOT NULL,
+    class_id INT UNSIGNED NOT NULL,
+    PRIMARY KEY (user_id, class_id),
+    CONSTRAINT fk_tc_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_tc_class FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS classes (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

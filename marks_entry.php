@@ -4,9 +4,10 @@ requireLogin();
 $pdo = db();
 $msg = ''; $err = '';
 
-$classes = $pdo->query('SELECT * FROM classes ORDER BY sort_order, class_name')->fetchAll();
+$classes = visibleClasses();
 $exams   = $pdo->query('SELECT * FROM exams ORDER BY sort_order, id')->fetchAll();
 $classId = (int)($_REQUEST['class_id'] ?? ($classes[0]['id'] ?? 0));
+if ($classId && !canAccessClass($classId)) $classId = (int)($classes[0]['id'] ?? 0);
 $examId  = (int)($_REQUEST['exam_id'] ?? ($exams[0]['id'] ?? 0));
 
 // Class ke subjects + is exam ke max marks
@@ -33,6 +34,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
             'INSERT INTO marks (student_id, exam_id, subject_id, marks_obtained, is_absent)
              VALUES (?,?,?,?,?)
              ON DUPLICATE KEY UPDATE marks_obtained = VALUES(marks_obtained), is_absent = VALUES(is_absent)');
+        // Security: sirf is class ke students ke marks save hon
+        $submittedIds = array_map('intval', array_keys($_POST['marks'] ?? []));
+        if ($submittedIds) {
+            $in = implode(',', array_fill(0, count($submittedIds), '?'));
+            $chk = $pdo->prepare("SELECT COUNT(*) FROM students WHERE id IN ($in) AND class_id = ?");
+            $chk->execute([...$submittedIds, $classId]);
+            if ((int)$chk->fetchColumn() !== count($submittedIds)) {
+                throw new Exception('Kuch students is class ke nahi hain — page refresh karke dobara try karo.');
+            }
+        }
         $saved = 0;
         foreach (($_POST['marks'] ?? []) as $studentId => $bySubject) {
             foreach ($bySubject as $subjectId => $raw) {

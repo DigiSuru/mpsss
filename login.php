@@ -8,10 +8,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt = db()->prepare('SELECT * FROM users WHERE username = ? LIMIT 1');
     $stmt->execute([$username]);
     $u = $stmt->fetch();
-    if ($u && password_verify($password, $u['password_hash'])) {
+    if ($u && (int)($u['is_active'] ?? 1) === 1 && password_verify($password, $u['password_hash'])) {
         $_SESSION['user_id'] = (int)$u['id'];
         $_SESSION['username'] = $u['username'];
         $_SESSION['display_name'] = $u['display_name'];
+        $_SESSION['role'] = $u['role'] ?? 'teacher';
         header('Location: index.php');
         exit;
     }

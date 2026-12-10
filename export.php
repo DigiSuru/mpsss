@@ -6,6 +6,7 @@ $pdo = db();
 $classId = (int)($_GET['class_id'] ?? 0);
 $examId  = (int)($_GET['exam_id'] ?? 0);
 if (!$classId || !$examId) { http_response_code(422); exit('class_id aur exam_id chahiye.'); }
+if (!canAccessClass($classId)) { http_response_code(403); exit('Is class ka access nahi hai.'); }
 
 $st = $pdo->prepare('SELECT * FROM classes WHERE id = ?'); $st->execute([$classId]);
 $class = $st->fetch();

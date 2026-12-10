@@ -3,9 +3,10 @@ require_once __DIR__ . '/includes/auth.php';
 requireLogin();
 $pdo = db();
 
-$classes = $pdo->query('SELECT * FROM classes ORDER BY sort_order, class_name')->fetchAll();
+$classes = visibleClasses();
 $exams   = $pdo->query('SELECT * FROM exams ORDER BY sort_order, id')->fetchAll();
 $classId = (int)($_GET['class_id'] ?? ($classes[0]['id'] ?? 0));
+if ($classId && !canAccessClass($classId)) $classId = (int)($classes[0]['id'] ?? 0);
 $examId  = (int)($_GET['exam_id'] ?? ($exams[0]['id'] ?? 0));
 
 $class = null; $exam = null;
