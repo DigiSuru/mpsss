@@ -46,3 +46,36 @@ har class par automatic, total/%/grade/rank khud calculate.
 - All-exams combined annual result (unit + half yearly + annual weightage)
 - Sheet se purana data import (CSV upload)
 - Teacher-wise login (har teacher sirf apni class)
+
+
+## Hosting: Frontend Vercel par, Backend + MySQL MilesWeb par
+
+System ab do hisso me bant gaya hai:
+- **frontend/** — sirf HTML/CSS/JS. Ye **Vercel** par jayega.
+- **api/** + baaki PHP files — ye **MilesWeb** par jayenge, MySQL bhi wahi.
+  (MilesWeb par purane PHP pages bhi chalte rahenge — backup ke tor par.)
+
+### Step 1: MilesWeb (backend)
+1. cPanel me MySQL database + user banao, user ko database par All Privileges do.
+2. phpMyAdmin me **database.sql** import karo.
+   (Purana database hai to migration-v2.sql aur migration-v3.sql chalao.)
+3. File Manager / FTP se poora project upload karo (jaise `public_html/marks-system/`).
+4. **config.php** me DB_HOST (aam tor par `localhost`), DB_NAME, DB_USER, DB_PASS dalo.
+5. **api/_common.php** me `FRONTEND_ORIGIN` me apna Vercel domain dalo
+   (jaise `https://mpsss.dpdns.org`) — live par `*` mat rakho.
+6. Test: browser me `https://tumhara-domain/marks-system/api/bootstrap.php` kholo —
+   `{"error":"Login chahiye."}` aaya matlab API chal rahi hai.
+
+### Step 2: Vercel (frontend)
+1. **frontend/config.js** me `API_BASE` me MilesWeb API ka pura address dalo,
+   jaise `https://tumhara-domain/marks-system/api`.
+2. Vercel par naya project banao:
+   - GitHub repo **DigiSuru/mpsss** connect karo aur **Root Directory = `frontend`** set karo, ya
+   - `frontend/` folder ko drag-drop / CLI se deploy karo.
+3. Deploy ke baad apna domain (jaise mpsss.dpdns.org) Vercel project me add karo
+   aur DNS Vercel ke bataye record se point karo.
+
+### Dhyaan do
+- MilesWeb par **SSL (https)** zaroor on rakho — Vercel https se http API call block ho jayegi.
+- Login token 30 din chalta hai; password reset par purane token band ho jate hain.
+- Default admin password (`admin123`) pehle login ke baad turant badlo.

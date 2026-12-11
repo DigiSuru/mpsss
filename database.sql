@@ -120,3 +120,13 @@ INSERT INTO exams (exam_name, session, sort_order) VALUES
 ('3rd Unit Test','2026-27',4),
 ('Annual','2026-27',5)
 ON DUPLICATE KEY UPDATE sort_order = VALUES(sort_order);
+
+-- API tokens (Vercel frontend login ke liye)
+CREATE TABLE IF NOT EXISTS api_tokens (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_token_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

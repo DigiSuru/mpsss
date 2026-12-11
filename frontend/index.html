@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marks System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar no-print">
+    <div class="brand">
+        <div class="brand-name" id="schoolName">Marks System</div>
+        <div class="brand-sub" id="schoolSub"></div>
+    </div>
+    <nav class="nav" id="nav" style="display:none">
+        <a href="#" data-view="dashboard">Dashboard</a>
+        <a href="#" data-view="marks">Marks Entry</a>
+        <a href="#" data-view="register">Result Register</a>
+        <a href="#" data-view="students">Students</a>
+        <a href="#" data-view="setup" class="admin-only">Setup</a>
+        <a href="#" data-view="teachers" class="admin-only">Teachers</a>
+        <a href="#" data-view="password">Password</a>
+        <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+</header>
+<main class="container" id="app"></main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
